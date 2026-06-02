@@ -15,6 +15,12 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
+  "contributors": [
+    {
+      "name": "floxxih",
+      "email": "harobedjosh@gmail.com"
+    }
+  ],
   "devDependencies": {
     "@types/node": "20.17.6",
     "@types/react": "19.2.14",
