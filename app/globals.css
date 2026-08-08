@@ -1,66 +1,9 @@
-:root {
-  color-scheme: light;
-}
-
-* {
-  box-sizing: border-box;
-}
-
 body {
   margin: 0;
-  font-family: Inter, Arial, sans-serif;
-  background: #f7f8fb;
-  color: #101828;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0d0d0d;
+  color: #e0e0e0;
 }
-
-main {
-  max-width: 880px;
-  margin: 32px auto;
-  padding: 0 16px 32px;
-}
-
-.panel {
-  background: #ffffff;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  padding: 16px;
-}
-
-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-label {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-}
-
-input {
-  border: 1px solid #d0d5dd;
-  border-radius: 6px;
-  padding: 10px 12px;
-}
-
-button {
-  border: 1px solid #101828;
-  background: #101828;
-  color: #fff;
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.full {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 720px) {
-  form {
-    grid-template-columns: 1fr;
-  }
-}
-
+a { color: #7c3aed; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+input:focus, select:focus { outline: none; border-color: #7c3aed; }
