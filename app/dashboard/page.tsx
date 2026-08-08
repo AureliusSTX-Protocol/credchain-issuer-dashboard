@@ -1,73 +1,74 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useFreighter } from "@/lib/wallet";
-import { createCommunity } from "@/lib/transactions";
-import { config } from "@/lib/stellar";
-import Link from "next/link";
 
-interface Community { id: number; name: string; admin: string; created_at: number; }
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+import { useDemoWorkspace } from "@/lib/demo-data";
+import { useFreighter } from "@/lib/wallet";
 
 export default function Dashboard() {
-  const { connected, address, sign } = useFreighter();
-  const [communities, setCommunities] = useState<Community[]>([]);
+  const { activity, communities, createCommunity, memberships } = useDemoWorkspace();
+  const { address, connected, connect, isConnecting } = useFreighter();
   const [name, setName] = useState("");
-  const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [description, setDescription] = useState("");
+  const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if (config.apiBaseUrl) {
-      fetch(`${config.apiBaseUrl}/communities?limit=20`)
-        .then((r) => r.json())
-        .then((d) => setCommunities(d.data || []))
-        .catch(() => {});
-    }
-  }, []);
+  const totalMembers = communities.reduce((sum, community) => sum + community.members, 0);
+  const activeMembers = memberships.filter((member) => member.status === "active").length;
 
-  async function handleCreate() {
-    if (!connected || !address || !name.trim()) return;
-    setLoading(true);
-    setStatus("Building transaction...");
-    try {
-      const txHash = await createCommunity(address, name.trim(), sign);
-      setStatus(`Created! TX: ${txHash.slice(0, 10)}...`);
-      setName("");
-    } catch (e: unknown) {
-      setStatus(`Error: ${e instanceof Error ? e.message : "Failed"}`);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (!connected) {
-    return <p style={{ color: "#888" }}>Connect your wallet to manage communities.</p>;
+  function handleCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim()) return;
+    const community = createCommunity(name.trim(), description.trim() || "A new StellarPass community.");
+    setName("");
+    setDescription("");
+    setMessage(`${community.name} has been created in the demo workspace.`);
   }
 
   return (
-    <div>
-      <h2>Admin Dashboard</h2>
-      <div style={{ marginBottom: "1.5rem", padding: "1rem", border: "1px solid #222", borderRadius: 8, background: "#111" }}>
-        <h3 style={{ margin: "0 0 0.75rem" }}>Create Community</h3>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Community name" style={{ flex: 1, padding: "0.5rem", background: "#222", color: "#e0e0e0", border: "1px solid #333", borderRadius: 4 }} />
-          <button onClick={handleCreate} disabled={loading || !name.trim()} style={{ padding: "0.5rem 1rem", background: "#7c3aed", color: "white", border: "none", borderRadius: 4, cursor: "pointer" }}>
-            {loading ? "Creating..." : "Create"}
-          </button>
-        </div>
-        {status && <p style={{ fontSize: "0.85rem", marginTop: "0.5rem", color: status.startsWith("Error") ? "#f87171" : "#4ade80" }}>{status}</p>}
+    <section className="app-page"><div className="container">
+      <div className="app-heading">
+        <div><span className="eyebrow">Operator workspace</span><h1>Your communities, in one view.</h1></div>
+        <p>{connected ? `Wallet connected: ${address?.slice(0, 7)}...${address?.slice(-5)}` : "Connect Freighter when you are ready. This review build keeps product actions in a safe demo workspace."}</p>
+      </div>
+      <div className="demo-banner"><span><strong>Demo workspace enabled.</strong> Create, grant, revoke, and verify flows update local mock data in this browser.</span>{!connected && <button className="text-button" onClick={() => void connect()} disabled={isConnecting}>{isConnecting ? "Connecting..." : "Connect Freighter"}</button>}</div>
+
+      <div className="dashboard-stats">
+        <div className="metric-card"><span>Communities</span><strong>{communities.length}</strong><em>+1 this month</em></div>
+        <div className="metric-card"><span>Active passes</span><strong>{totalMembers}</strong><em>+12 this week</em></div>
+        <div className="metric-card"><span>Verified today</span><strong>147</strong><em>98.6% successful</em></div>
+        <div className="metric-card"><span>Indexed activity</span><strong>{activity.length}</strong><em>Current in demo</em></div>
       </div>
 
-      <h3>Your Communities</h3>
-      {communities.length === 0 ? (
-        <p style={{ color: "#666" }}>No communities found. Create one above or check your API connection.</p>
-      ) : (
-        <div style={{ display: "grid", gap: "0.75rem" }}>
-          {communities.filter((c) => c.admin === address).map((c) => (
-            <Link key={c.id} href={`/communities/${c.id}`} style={{ padding: "1rem", border: "1px solid #222", borderRadius: 8, background: "#111", textDecoration: "none", color: "inherit", display: "block" }}>
-              <strong>{c.name}</strong> <span style={{ color: "#666", fontSize: "0.85rem" }}>ID: {c.id}</span>
-            </Link>
-          ))}
+      <div className="workspace-grid">
+        <div className="panel">
+          <div className="panel-head"><h2>Community portfolio</h2><Link href="/lookup">Member directory</Link></div>
+          <div className="community-list">
+            {communities.map((community) => <Link href={`/communities/${community.id}`} className="community-row" key={community.id}>
+              <span className={`community-mark ${community.color}`}>{community.name.slice(0, 2).toUpperCase()}</span>
+              <span className="community-name"><strong>{community.name}</strong><span>{community.description}</span></span>
+              <span className="community-cell"><strong>{community.members}</strong>members</span>
+              <span className="community-cell"><strong>{community.activeToday}</strong>active today</span>
+              <span className="arrow">›</span>
+            </Link>)}
+          </div>
         </div>
-      )}
-    </div>
+        <aside className="panel create-panel">
+          <h2>Create a community</h2><p>Start with a name and a clear reason for members to belong.</p>
+          <form onSubmit={handleCreate}>
+            <div className="field"><label htmlFor="community-name">Community name</label><input id="community-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Stellar Design Guild" maxLength={32} /></div>
+            <div className="field"><label htmlFor="community-description">Short description</label><textarea id="community-description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What brings members together?" maxLength={140} /></div>
+            <button className="button button-dark" type="submit">Create demo community</button>
+          </form>
+          {message && <p className="form-status">{message}</p>}
+        </aside>
+      </div>
+
+      <div className="workspace-grid" style={{ marginTop: 19 }}>
+        <div className="panel"><div className="panel-head"><h2>Recent membership activity</h2><span className="filter-count">{activity.length} events</span></div>
+          <div className="activity-list">{activity.slice(0, 5).map((item) => <div className="activity-item" key={item.id}><span className={`activity-dot ${item.kind === "revoke" ? "revoke" : item.kind === "update" ? "update" : ""}`} /><span className="activity-copy"><strong>{item.title}</strong><span>{item.detail} · {item.time}</span></span></div>)}</div>
+        </div>
+        <aside className="panel create-panel"><h2>Access at a glance</h2><p>Use the verification desk for a clear decision and a traceable source of truth.</p><div className="metric-card" style={{ background: "#f4f6f1" }}><span>Active member records</span><strong>{activeMembers}</strong><em>Direct check available</em></div><Link href="/verify" className="button button-outline" style={{ marginTop: 14 }}>Open verification desk</Link></aside>
+      </div>
+    </div></section>
   );
 }
