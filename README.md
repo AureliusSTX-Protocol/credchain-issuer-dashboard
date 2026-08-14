@@ -25,6 +25,7 @@ When integration is enabled, this repo should consume [`@stellarpass/sdk`](https
 | `/communities/[id]` | Community detail with member table, role grant, expiry, and revoke flow |
 | `/lookup` | Search and filter membership records across communities |
 | `/verify` | Show granted/denied access with indexed vs direct-chain source language |
+| `/demo` | Resettable recording console for the full mock lifecycle |
 
 ## Reviewer Walkthrough
 
@@ -35,6 +36,20 @@ When integration is enabled, this repo should consume [`@stellarpass/sdk`](https
 5. Revoke an existing role and observe the activity/member status update.
 6. Use `/lookup` to search the directory.
 7. Use `/verify` with the prefilled wallet for an access-granted result, then try an unknown wallet for access denied.
+
+## Video Demo Mode
+
+Use `/demo` to prepare a deterministic three-minute Loom recording:
+
+1. Select `Use demo wallet` from the wallet chooser.
+2. Reset the local workspace before every take.
+3. Create `Stellar Community Lab` and continue to `/communities/demo`.
+4. Grant the prefilled `Lena Brooks` contributor pass.
+5. Open the prefilled verifier to show access granted.
+6. Revoke the pass on the community page.
+7. Reopen the verifier to show access denied.
+
+The recording console uses browser-local mock data. It must be described as a product preview; it never presents a local result as a submitted Stellar transaction.
 
 ## Development
 

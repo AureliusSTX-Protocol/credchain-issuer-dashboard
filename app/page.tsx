@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useFreighter } from "@/lib/wallet";
 
 export default function Home() {
-  const { connect, connected, isConnecting } = useFreighter();
+  const { connected, openWalletModal } = useFreighter();
 
   return (
     <>
@@ -16,7 +16,7 @@ export default function Home() {
             <p className="hero-copy">StellarPass turns a wallet into a portable membership card. Create communities, assign roles, and verify access without spreadsheets or brittle role syncs.</p>
             <div className="hero-actions">
               <Link href="/dashboard" className="button button-dark">Explore workspace</Link>
-              {!connected && <button className="button button-lime" onClick={() => void connect()} disabled={isConnecting}>{isConnecting ? "Connecting..." : "Connect your wallet"}</button>}
+              {!connected && <button className="button button-lime" onClick={openWalletModal}>Connect your wallet</button>}
             </div>
             <p className="mini-note">Interactive product preview. Community records and activity are mock data for this demo.</p>
           </div>

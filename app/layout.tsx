@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Nav } from "./nav";
+import { WalletConnectModal } from "./wallet-connect-modal";
 import { DemoWorkspaceProvider } from "@/lib/demo-data";
 import { WalletProvider } from "@/lib/wallet";
 
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DemoWorkspaceProvider>
             <Nav />
             <main>{children}</main>
+            <WalletConnectModal />
           </DemoWorkspaceProvider>
         </WalletProvider>
       </body>

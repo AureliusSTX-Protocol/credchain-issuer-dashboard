@@ -23,8 +23,13 @@ type WalletState = {
   isInstalled: boolean | null;
   error: string | null;
   connected: boolean;
+  isDemoWallet: boolean;
   wrongNetwork: boolean;
-  connect: () => Promise<void>;
+  walletModalOpen: boolean;
+  openWalletModal: () => void;
+  closeWalletModal: () => void;
+  connectFreighter: () => Promise<void>;
+  connectDemo: () => void;
   disconnect: () => void;
   sign: (xdr: string) => Promise<string>;
 };
@@ -37,6 +42,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isInstalled, setIsInstalled] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isDemoWallet, setIsDemoWallet] = useState(false);
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -51,6 +58,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       const selectedNetwork = await getNetwork();
       setAddress(account.address);
       setNetwork(selectedNetwork.network || null);
+      setIsDemoWallet(false);
     } catch {
       setIsInstalled(false);
     }
@@ -60,7 +68,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     void refresh();
   }, [refresh]);
 
-  const connect = useCallback(async () => {
+  const connectFreighter = useCallback(async () => {
     setError(null);
     setIsConnecting(true);
     try {
@@ -77,6 +85,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setAddress(account.address);
       setNetwork(selectedNetwork.network || null);
       setIsInstalled(true);
+      setIsDemoWallet(false);
+      setWalletModalOpen(false);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to connect wallet.");
     } finally {
@@ -84,20 +94,30 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const connectDemo = useCallback(() => {
+    setAddress("GA46M2SD7I2GYUNS6Q7XU7YFJVE2B5QVWB5YLUBD7SSJ4BJL6OR6JGQE");
+    setNetwork(config.networkPassphrase);
+    setIsDemoWallet(true);
+    setError(null);
+    setWalletModalOpen(false);
+  }, []);
+
   const disconnect = useCallback(() => {
     setAddress(null);
     setNetwork(null);
     setError(null);
+    setIsDemoWallet(false);
   }, []);
 
   const sign = useCallback(async (xdr: string) => {
     if (!address) throw new Error("Connect a wallet before signing.");
+    if (isDemoWallet) throw new Error("The demo wallet never signs or submits a transaction.");
     const signed = await signTransaction(xdr, { networkPassphrase: config.networkPassphrase });
     if (signed.error || !signed.signedTxXdr) {
       throw new Error(signed.error?.message || "Transaction signing was cancelled.");
     }
     return signed.signedTxXdr;
-  }, [address]);
+  }, [address, isDemoWallet]);
 
   return (
     <WalletContext.Provider value={{
@@ -107,8 +127,13 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       isInstalled,
       error,
       connected: Boolean(address),
+      isDemoWallet,
       wrongNetwork: !isCompatibleNetwork(network),
-      connect,
+      walletModalOpen,
+      openWalletModal: () => setWalletModalOpen(true),
+      closeWalletModal: () => setWalletModalOpen(false),
+      connectFreighter,
+      connectDemo,
       disconnect,
       sign,
     }}>

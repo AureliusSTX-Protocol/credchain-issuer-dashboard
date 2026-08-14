@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useFreighter } from "@/lib/wallet";
 
 export function Nav() {
-  const { address, connected, connect, disconnect, error, isConnecting, wrongNetwork } = useFreighter();
+  const { address, connected, disconnect, error, isDemoWallet, openWalletModal, wrongNetwork } = useFreighter();
 
   return (
     <header className="site-header">
@@ -16,6 +16,7 @@ export function Nav() {
           <Link href="/dashboard">Workspace</Link>
           <Link href="/lookup">Members</Link>
           <Link href="/verify">Verify</Link>
+          <Link href="/demo">Demo guide</Link>
         </div>
         <div className="nav-actions">
           {wrongNetwork && <span className="network-warning">Switch to Testnet</span>}
@@ -23,12 +24,12 @@ export function Nav() {
         {connected ? (
           <div className="wallet-menu">
             <span className="wallet-dot" />
-            <span>{address?.slice(0, 5)}...{address?.slice(-4)}</span>
+            <span>{isDemoWallet ? "Demo wallet" : `${address?.slice(0, 5)}...${address?.slice(-4)}`}</span>
             <button className="text-button" onClick={disconnect}>Disconnect</button>
           </div>
         ) : (
-          <button className="button button-small button-dark" onClick={() => void connect()} disabled={isConnecting}>
-            {isConnecting ? "Connecting..." : "Connect wallet"}
+          <button className="button button-small button-dark" onClick={openWalletModal}>
+            Connect wallet
           </button>
         )}
         </div>

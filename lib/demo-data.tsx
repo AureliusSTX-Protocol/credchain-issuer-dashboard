@@ -37,6 +37,15 @@ export type Activity = {
   communityId: string;
 };
 
+export type VerificationPreset = {
+  communityId: string;
+  wallet: string;
+};
+
+export const DEMO_WALLET = "GA46M2SD7I2GYUNS6Q7XU7YFJVE2B5QVWB5YLUBD7SSJ4BJL6OR6JGQE";
+export const RECORDING_COMMUNITY_ID = "demo";
+export const RECORDING_MEMBER_WALLET = "GDUN2ZGY4CBGYTJLOI42PWQP7YDSFQWVNTQDBBDPXQHDCNRI6HYZZGMM";
+
 const defaultCommunities: Community[] = [
   {
     id: "01",
@@ -99,6 +108,9 @@ type DemoWorkspace = {
   grantRole: (member: Omit<Membership, "id" | "updatedAt" | "status">) => void;
   revokeRole: (membershipId: string) => void;
   findMembership: (communityId: string, wallet: string) => Membership | undefined;
+  resetWorkspace: () => void;
+  verificationPreset: VerificationPreset | null;
+  setVerificationPreset: (preset: VerificationPreset | null) => void;
 };
 
 const DemoWorkspaceContext = createContext<DemoWorkspace | null>(null);
@@ -108,6 +120,7 @@ export function DemoWorkspaceProvider({ children }: { children: React.ReactNode 
   const [memberships, setMemberships] = useState(defaultMemberships);
   const [activity, setActivity] = useState(defaultActivity);
   const [hydrated, setHydrated] = useState(false);
+  const [verificationPreset, setVerificationPreset] = useState<VerificationPreset | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("stellarpass-demo-workspace");
@@ -133,9 +146,8 @@ export function DemoWorkspaceProvider({ children }: { children: React.ReactNode 
   }, [activity, communities, hydrated, memberships]);
 
   function createCommunity(name: string, description: string): Community {
-    const id = String(communities.length + 1).padStart(2, "0");
     const community: Community = {
-      id,
+      id: RECORDING_COMMUNITY_ID,
       name,
       handle: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
       description,
@@ -143,12 +155,13 @@ export function DemoWorkspaceProvider({ children }: { children: React.ReactNode 
       members: 0,
       activeToday: 0,
       roles: 1,
-      admin: "GAX4...V3KM",
+      admin: DEMO_WALLET,
       createdAt: "Just now",
     };
-    setCommunities((current) => [community, ...current]);
+    setCommunities((current) => [community, ...current.filter((item) => item.id !== RECORDING_COMMUNITY_ID)]);
+    setMemberships((current) => current.filter((item) => item.communityId !== RECORDING_COMMUNITY_ID));
     setActivity((current) => [
-      { id: `a-${Date.now()}`, kind: "community", title: `${name} was created`, detail: "Demo workspace", time: "Just now", communityId: id },
+      { id: `a-${Date.now()}`, kind: "community", title: `${name} was created`, detail: "Demo workspace", time: "Just now", communityId: RECORDING_COMMUNITY_ID },
       ...current,
     ]);
     return community;
@@ -188,8 +201,15 @@ export function DemoWorkspaceProvider({ children }: { children: React.ReactNode 
     ));
   }
 
+  function resetWorkspace() {
+    window.localStorage.removeItem("stellarpass-demo-workspace");
+    setCommunities(defaultCommunities);
+    setMemberships(defaultMemberships);
+    setActivity(defaultActivity);
+  }
+
   return (
-    <DemoWorkspaceContext.Provider value={{ communities, memberships, activity, createCommunity, grantRole, revokeRole, findMembership }}>
+    <DemoWorkspaceContext.Provider value={{ communities, memberships, activity, createCommunity, grantRole, revokeRole, findMembership, resetWorkspace, verificationPreset, setVerificationPreset }}>
       {children}
     </DemoWorkspaceContext.Provider>
   );

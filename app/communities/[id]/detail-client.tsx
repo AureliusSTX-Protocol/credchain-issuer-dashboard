@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { useDemoWorkspace } from "@/lib/demo-data";
+import { RECORDING_COMMUNITY_ID, RECORDING_MEMBER_WALLET, useDemoWorkspace } from "@/lib/demo-data";
 
 export default function CommunityDetailClient({ communityId }: { communityId: string }) {
   const { communities, grantRole, memberships, revokeRole } = useDemoWorkspace();
   const community = communities.find((item) => item.id === communityId);
-  const [memberName, setMemberName] = useState("");
-  const [wallet, setWallet] = useState("");
-  const [role, setRole] = useState("Member");
+  const isRecordingCommunity = communityId === RECORDING_COMMUNITY_ID;
+  const [memberName, setMemberName] = useState(isRecordingCommunity ? "Lena Brooks" : "");
+  const [wallet, setWallet] = useState(isRecordingCommunity ? RECORDING_MEMBER_WALLET : "");
+  const [role, setRole] = useState(isRecordingCommunity ? "Contributor" : "Member");
   const [expiry, setExpiry] = useState("");
   const [message, setMessage] = useState("");
 
@@ -21,7 +22,9 @@ export default function CommunityDetailClient({ communityId }: { communityId: st
     if (!memberName.trim() || !wallet.trim()) return;
     grantRole({ name: memberName.trim(), wallet: wallet.trim(), communityId, role, expiresAt: expiry || null });
     setMessage(`${memberName.trim()} now has ${role} access.`);
-    setMemberName(""); setWallet(""); setExpiry("");
+    setMemberName(isRecordingCommunity ? "Lena Brooks" : "");
+    setWallet(isRecordingCommunity ? RECORDING_MEMBER_WALLET : "");
+    setExpiry("");
   }
 
   return <section className="app-page"><div className="container">

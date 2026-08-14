@@ -1,16 +1,23 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useDemoWorkspace } from "@/lib/demo-data";
 
 type Result = { granted: boolean; name?: string; role?: string; community?: string; expiresAt?: string | null; source: string; reason: string };
 
 export default function VerifyPage() {
-  const { communities, findMembership } = useDemoWorkspace();
+  const { communities, findMembership, verificationPreset } = useDemoWorkspace();
   const [communityId, setCommunityId] = useState("01");
   const [wallet, setWallet] = useState("GBN5...9YPN");
   const [source, setSource] = useState("indexed");
   const [result, setResult] = useState<Result | null>(null);
+
+  useEffect(() => {
+    if (!verificationPreset) return;
+    setCommunityId(verificationPreset.communityId);
+    setWallet(verificationPreset.wallet);
+    setResult(null);
+  }, [verificationPreset]);
 
   function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

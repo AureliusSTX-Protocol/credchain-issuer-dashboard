@@ -7,10 +7,11 @@ import { useFreighter } from "@/lib/wallet";
 
 export default function Dashboard() {
   const { activity, communities, createCommunity, memberships } = useDemoWorkspace();
-  const { address, connected, connect, isConnecting } = useFreighter();
+  const { address, connected, isDemoWallet, openWalletModal } = useFreighter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
+  const [createdCommunity, setCreatedCommunity] = useState<string | null>(null);
 
   const totalMembers = communities.reduce((sum, community) => sum + community.members, 0);
   const activeMembers = memberships.filter((member) => member.status === "active").length;
@@ -22,15 +23,16 @@ export default function Dashboard() {
     setName("");
     setDescription("");
     setMessage(`${community.name} has been created in the demo workspace.`);
+    setCreatedCommunity(community.id);
   }
 
   return (
     <section className="app-page"><div className="container">
       <div className="app-heading">
         <div><span className="eyebrow">Operator workspace</span><h1>Your communities, in one view.</h1></div>
-        <p>{connected ? `Wallet connected: ${address?.slice(0, 7)}...${address?.slice(-5)}` : "Connect Freighter when you are ready. This review build keeps product actions in a safe demo workspace."}</p>
+        <p>{connected ? (isDemoWallet ? "Demo wallet connected. This recording-safe identity never submits a transaction." : `Wallet connected: ${address?.slice(0, 7)}...${address?.slice(-5)}`) : "Choose a demo wallet for the guided flow, or connect Freighter when you are ready."}</p>
       </div>
-      <div className="demo-banner"><span><strong>Demo workspace enabled.</strong> Create, grant, revoke, and verify flows update local mock data in this browser.</span>{!connected && <button className="text-button" onClick={() => void connect()} disabled={isConnecting}>{isConnecting ? "Connecting..." : "Connect Freighter"}</button>}</div>
+      <div className="demo-banner"><span><strong>Demo workspace enabled.</strong> Create, grant, revoke, and verify flows update local mock data in this browser.</span>{!connected && <button className="text-button" onClick={openWalletModal}>Choose wallet</button>}</div>
 
       <div className="dashboard-stats">
         <div className="metric-card"><span>Communities</span><strong>{communities.length}</strong><em>+1 this month</em></div>
@@ -60,6 +62,7 @@ export default function Dashboard() {
             <button className="button button-dark" type="submit">Create demo community</button>
           </form>
           {message && <p className="form-status">{message}</p>}
+          {createdCommunity && <Link href={`/communities/${createdCommunity}`} className="button button-outline" style={{ marginTop: 12 }}>Continue to membership setup</Link>}
         </aside>
       </div>
 
